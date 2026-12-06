@@ -87,6 +87,12 @@ export default class FAQCommand extends KaikiCommand {
                 description: "Remove your personal information from the bot's database.",
                 value: "faq_delete_data",
                 answer: "There is a command to delete all your data from the bot. It is `{prefix}forgetme`. We take privacy seriously and this command will remove all your data from our database."
+            },
+            {
+                label: "How does dadbot feature work?",
+                description: "When does it respond and what does it do?",
+                value: "faq_dadbot",
+                answer: "The dadbot feature is designed to automatically respond to any user referring to themselves with 'I'm' or any variation of it. It's a fun feature, just try it out!\n\nTo activate it, simply type `I'm` followed by a [description] of yourself, and it will respond with 'Hello, [description]'.\nThis feature will save your description to a list, which you can see with the `{prefix}names` command.\n\n[Admin]\nYou can enable or disable this feature for everyone in your server using the `{prefix}config dadbot enable` or `{prefix}config dadbot disable` commands.\nAdditionally you can exclude certain channels from dadbot responses using `{prefix}excludechannel <#channel>`."
             }
         ];
     }

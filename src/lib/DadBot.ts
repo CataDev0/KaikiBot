@@ -68,7 +68,7 @@ export class DadBot {
         nick: string
     ) {
         await message.reply({
-            content: `Hi, ${nick}`,
+            content: this.buildResponse(nick),
             allowedMentions: {},
         });
 
@@ -115,6 +115,13 @@ export class DadBot {
         message: CustomMessageType,
         nick: string
     ) {
+
+        await container.client.orm.discordUsers.upsert({
+            where: { UserId: BigInt(message.author.id) },
+            create: { UserId: BigInt(message.author.id) },
+            update: {},
+        });   
+
         return container.client.orm.userNicknames.create({
             data: {
                 GuildUsers: {
@@ -134,5 +141,39 @@ export class DadBot {
                 Nickname: nick,
             },
         });
+    }
+
+    private static rollChance(): number {
+        return Math.random() * 100;
+    }
+
+    private static buildResponse(nick: string): string {
+        // (Prefix + Nickname + Suffix)
+        // "Hi, [nickname]. I am Kaiki"
+        return `${this.getChance(this.prefixChanceField)}, ${nick}${this.getChance(this.suffixChanceField)}.`;
+    }
+
+    private static suffixChanceField = {
+        0: "", // Nothing
+        91: ". I am Kaiki", // 9% chance to respond
+        99: ".  I am glad you are here" // 1% chance to respond
+    }
+
+    private static getChance(field: Record<number, string>): string {
+        const chance = this.rollChance();
+
+        // Choose the highest threshold <= the roll:
+        // 0-91 => first entry, 91-99 => second, 99+ => third.
+        const entry = Object.entries(field)
+            .sort((a, b) => Number(b[0]) - Number(a[0]))
+            .find(([threshold]) => chance >= Number(threshold));
+
+        return entry ? entry[1] : "";
+    }
+
+    private static prefixChanceField = {
+        0: "Hi", // Common response
+        91: "Hey", // 9% chance to respond
+        99: "Hello there" // 1% chance to respond
     }
 }
