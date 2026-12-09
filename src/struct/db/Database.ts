@@ -59,6 +59,7 @@ export default class Database extends QualifiedService {
                     Guilds: {
                         connectOrCreate: {
                             create: {
+                                Prefix: String(process.env.PREFIX),
                                 Id: BigInt(guildId),
                             },
                             where: {

@@ -1,12 +1,13 @@
 import { ApplyOptions } from "@sapphire/decorators";
-import { Args } from "@sapphire/framework";
+import { ApplicationCommandRegistry, Args } from "@sapphire/framework";
 import {
     ActionRowBuilder,
+    ChatInputCommandInteraction,
     Collection,
     ComponentType,
     EmbedBuilder,
+    InteractionResponse,
     Message,
-    SelectMenuBuilder,
     StringSelectMenuBuilder,
     StringSelectMenuOptionBuilder,
 } from "discord.js";
@@ -26,64 +27,35 @@ export default class CommandsList extends KaikiCommand {
     static ignoredCategories = ["default", "Etc"];
 
     public async messageRun(message: Message, args: Args) {
-        const filteredCategories = this.store.categories.filter(
-            (cat) => !CommandsList.ignoredCategories.includes(cat)
+        return this.commandlogic(message, args);
+    }
+
+    public async chatInputRun(interaction: ChatInputCommandInteraction) {
+        const interactionResponse = interaction.options.getString("category", false);
+        return this.commandlogic(interaction, interactionResponse);
+    }
+
+    public override registerApplicationCommands(registry: ApplicationCommandRegistry) {
+        registry.registerChatInputCommand((builder) =>
+            builder
+                .setName("commands")
+                .setDescription("Shows categories, or commands if provided with a category.")
+                .addStringOption((option) =>
+                    option
+                        .setName("category")
+                        .setDescription("Optional: The category to get commands for")
+                        .setChoices(
+                            ...this.store.categories
+                                .filter((cat) => !CommandsList.ignoredCategories.includes(cat))
+                                .sort()
+                                .map((cat) => ({
+                                    name: cat,
+                                    value: cat,
+                                }))
+                        )
+                        .setRequired(false)
+                )
         );
-
-        if (args.finished) {
-            const timestamp = Date.now().toString();
-
-            const component =
-				new ActionRowBuilder<SelectMenuBuilder>().setComponents(
-				    new StringSelectMenuBuilder()
-				        .setCustomId(timestamp)
-				        .setOptions(
-				            filteredCategories.sort().map(
-				                (cat) =>
-				                    new StringSelectMenuOptionBuilder({
-				                        value: cat,
-				                        label: cat,
-				                        description: cat,
-				                    })
-				            )
-				        )
-				);
-
-            const embed = await this.categoriesEmbed(
-                message,
-                await this.client.fetchPrefix(message)
-            );
-            
-            // Add every category as embed fields
-            for (const cat of filteredCategories) {
-                embed.addFields([
-                    {
-                        name: `${cat} [${this.store.filter((cmd) => cmd.category === cat).size}]`,
-                        value: `${Constants.categories[cat] || "N/A"}`,
-                        inline: true,
-                    },
-                ]);
-            }
-
-            const interactionMessage = await message.reply({
-                embeds: [embed],
-                components: [component],
-            });
-
-            return this.handleComponentReply(
-                interactionMessage,
-                message.author.id,
-                timestamp,
-                embed
-            );
-        }
-
-        const category = await args.pick("category");
-
-        // Return commands in the provided category
-        if (category) {
-            return this.categoryReply(message, category);
-        }
     }
 
     private mapCommands = (commands: Collection<string, KaikiCommand>) =>
@@ -128,7 +100,11 @@ export default class CommandsList extends KaikiCommand {
         return emb;
     }
 
-    private categoryReply(message: Message, category: string) {
+    private categoryReply(message: Message | ChatInputCommandInteraction, category: string) {
+        if (!this.store.categories.includes(category)) {
+            throw new ArgumentError("Provided category couldn't be found!");
+        }
+        
         const cmds = this.store.filter(
             (c) => c.category === category
         ) as  unknown as Collection<string, KaikiCommand>;
@@ -150,7 +126,7 @@ export default class CommandsList extends KaikiCommand {
     }
 
     private categoriesEmbed = async (
-        message: Message,
+        message: Message | ChatInputCommandInteraction,
         prefix: string,
         { name, version, repository } = this.client.package
     ) =>
@@ -160,7 +136,9 @@ export default class CommandsList extends KaikiCommand {
             author: {
                 name: `${name} v${version}`,
                 url: repository.url,
-                iconURL: message.author.displayAvatarURL(),
+                iconURL: message instanceof Message 
+                    ? message.author.displayAvatarURL() 
+                    : message.user.displayAvatarURL(),
             },
             thumbnail: {
                 url: images.utility.commands.notebook,
@@ -168,7 +146,7 @@ export default class CommandsList extends KaikiCommand {
         }).withOkColor(message);
 
     private async handleComponentReply(
-        message: Message,
+        message: Message | InteractionResponse,
         userId: string,
         timestamp: string,
         emb: EmbedBuilder
@@ -215,6 +193,75 @@ export default class CommandsList extends KaikiCommand {
                 embeds: [emb],
                 components: [],
             });
+        }
+    }
+
+    private async commandlogic(message: Message | ChatInputCommandInteraction, args: Args | string | null) {
+
+        const filteredCategories = this.store.categories.filter(
+            (cat) => !CommandsList.ignoredCategories.includes(cat)
+        );
+
+        if (args === null || (args as Args).finished) {
+            const timestamp = Date.now().toString();
+
+            const component =
+				new ActionRowBuilder<StringSelectMenuBuilder>().setComponents(
+				    new StringSelectMenuBuilder()
+				        .setCustomId(timestamp)
+				        .setOptions(
+				            filteredCategories.sort().map(
+				                (cat) =>
+				                    new StringSelectMenuOptionBuilder({
+				                        value: cat,
+				                        label: cat,
+				                        description: cat,
+				                    })
+				            )
+				        )
+				);
+
+            const embed = await this.categoriesEmbed(
+                message,
+                await this.client.fetchPrefix(message)
+            );
+            
+            // Add every category as embed fields
+            for (const cat of filteredCategories) {
+                embed.addFields([
+                    {
+                        name: `${cat} [${this.store.filter((cmd) => cmd.category === cat).size}]`,
+                        value: `${Constants.categories[cat] || "N/A"}`,
+                        inline: true,
+                    },
+                ]);
+            }
+
+            const interactionMessage = await message.reply({
+                embeds: [embed],
+                components: [component],
+            });
+
+            return this.handleComponentReply(
+                interactionMessage,
+                message instanceof Message 
+                    ? message.author.id 
+                    : message.user.id,
+                timestamp,
+                embed
+            );
+        }
+
+        let category: string | null = null;
+        if (typeof args === "string") {
+            category = args;
+        } else {
+            category = await args.pick("string").catch(() => null);
+        }
+
+        // Return commands in the provided category
+        if (category) {
+            return this.categoryReply(message, category);
         }
     }
 }

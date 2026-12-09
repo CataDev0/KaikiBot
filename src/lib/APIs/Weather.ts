@@ -1,5 +1,6 @@
 import { Message, ChatInputCommandInteraction, EmbedBuilder, EmbedField } from "discord.js";
 import { WeatherResponse, WeatherErrorResponse, ForecastResponse, ForecastItem } from "../Types/Weather";
+import { container } from "@sapphire/framework";
 
 export class Weather {
 
@@ -190,7 +191,7 @@ export class Weather {
                 throw new Error("Invalid forecast data received from API");
             }
         } catch (error) {
-            console.error("Forecast fetch error - ", error);
+            container.logger.error("Forecast fetch error - ", error);
             return {
                 embeds: [
                     new EmbedBuilder()
