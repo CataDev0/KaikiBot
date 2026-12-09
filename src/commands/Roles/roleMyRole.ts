@@ -55,7 +55,7 @@ export default class MyRoleCommand extends Subcommand {
 
         if (!myRole)
             return message.reply({
-                embeds: [await KaikiEmbeds.embedFail(message)],
+                embeds: [KaikiEmbeds.embedFail(message)],
             });
 
         return message.reply({
@@ -91,7 +91,7 @@ export default class MyRoleCommand extends Subcommand {
 
         if (!myRole)
             return message.reply({
-                embeds: [await KaikiEmbeds.embedFail(message)],
+                embeds: [KaikiEmbeds.embedFail(message)],
             });
 
         const botRole = message.guild?.members.me?.roles.highest,
@@ -100,7 +100,7 @@ export default class MyRoleCommand extends Subcommand {
         if (isPosition && isPosition <= 0) {
             return message.reply({
                 embeds: [
-                    await KaikiEmbeds.embedFail(
+                    KaikiEmbeds.embedFail(
                         message,
                         "This role is higher than me, I cannot edit this role!"
                     ),
@@ -130,7 +130,7 @@ export default class MyRoleCommand extends Subcommand {
 
         if (!myRole)
             return message.reply({
-                embeds: [await KaikiEmbeds.embedFail(message)],
+                embeds: [KaikiEmbeds.embedFail(message)],
             });
 
         const botRole = message.guild?.members.me?.roles.highest,
@@ -139,7 +139,7 @@ export default class MyRoleCommand extends Subcommand {
         if (isPosition && isPosition <= 0) {
             return message.reply({
                 embeds: [
-                    await KaikiEmbeds.embedFail(
+                    KaikiEmbeds.embedFail(
                         message,
                         "This role is higher than me, I cannot edit this role!"
                     ),
@@ -150,13 +150,13 @@ export default class MyRoleCommand extends Subcommand {
         const hex = KaikiUtil.convertRGBToHex(color);
 
         const oldHex = myRole.hexColor;
-        await myRole.setColor(hex);
+        await myRole.setColors({ primaryColor: hex });
 
         return message.reply({
             embeds: [
                 new EmbedBuilder()
                     .setDescription(
-                        `You have changed \`${myRole.name}\`'s color from \`${oldHex}\` to \`${hex}\`!`
+                        `You have changed \`${myRole.name}\`'s primary color from \`${oldHex}\` to \`${hex}\`!`
                     )
                     .setColor(hex),
             ],
@@ -182,7 +182,7 @@ export default class MyRoleCommand extends Subcommand {
 
             if (!myRole)
                 return message.reply({
-                    embeds: [await KaikiEmbeds.embedFail(message)],
+                    embeds: [KaikiEmbeds.embedFail(message)],
                 });
 
             if (await Roles.rolePermissionCheck(message, myRole)) {
@@ -204,7 +204,7 @@ export default class MyRoleCommand extends Subcommand {
 
             if (!myRole)
                 return message.reply({
-                    embeds: [await KaikiEmbeds.embedFail(message)],
+                    embeds: [KaikiEmbeds.embedFail(message)],
                 });
 
             const botRole = message.guild?.members.me?.roles.highest,
@@ -213,7 +213,7 @@ export default class MyRoleCommand extends Subcommand {
             if (isPosition && isPosition <= 0) {
                 return message.reply({
                     embeds: [
-                        await KaikiEmbeds.embedFail(
+                        KaikiEmbeds.embedFail(
                             message,
                             "This role is higher than me, I cannot edit this role!"
                         ),
