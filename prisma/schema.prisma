@@ -123,6 +123,7 @@ model Guilds {
   EmojiStats          EmojiStats[]
   ExcludedStickyRoles ExcludedStickyRoles[]
   GuildUsers          GuildUsers[]
+  LinkFixes           LinkFixes[]
 }
 
 model LeaveRoles {
@@ -135,6 +136,16 @@ model LeaveRoles {
   @@index([GuildUserId], map: "GuildUserId")
   @@index([GuildId], map: "GuildId")
   @@index([GuildUserId, GuildId], map: "LeaveRoles_ibfk_1")
+}
+
+model LinkFixes {
+  Id             BigInt @id @default(autoincrement())
+  GuildId        BigInt
+  SourceUrl      String @db.VarChar(255)
+  DestinationUrl String @db.VarChar(255)
+  Guilds         Guilds @relation(fields: [GuildId], references: [Id], onDelete: Cascade, map: "LinkFixes_ibfk_1")
+
+  @@index([GuildId], map: "LinkFixes_ibfk_1")
 }
 
 model Todos {
