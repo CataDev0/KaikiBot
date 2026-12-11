@@ -1,5 +1,5 @@
 import { ApplyOptions } from "@sapphire/decorators";
-import { ApplicationCommandRegistry, Args } from "@sapphire/framework";
+import { ApplicationCommandRegistry, Args, container } from "@sapphire/framework";
 import { ChatInputCommandInteraction, EmbedBuilder, Message } from "discord.js";
 import { Subcommand } from "@sapphire/plugin-subcommands";
 import KaikiCommandOptions from "../../lib/Interfaces/Kaiki/KaikiCommandOptions";
@@ -164,7 +164,6 @@ export default class HelpCommand extends KaikiCommand {
             return interaction.reply({ embeds: [embed] });
         }
 
-        const { container } = await import("@sapphire/framework");
         const cmds = container.stores.get("commands");
 
         let command: KaikiCommand | undefined = (cmds.find((k) => k.name.toLowerCase() === commandParam.toLowerCase()) as KaikiCommand | undefined) ||
