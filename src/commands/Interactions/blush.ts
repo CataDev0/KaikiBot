@@ -1,8 +1,8 @@
 import { ApplyOptions } from "@sapphire/decorators";
-import { Message } from "discord.js";
+import { ChatInputCommandInteraction, Message } from "discord.js";
 import KaikiCommandOptions from "../../lib/Interfaces/Kaiki/KaikiCommandOptions";
-import KaikiCommand from "../../lib/Kaiki/KaikiCommand";
 import { EndpointSignatures } from "../../lib/APIs/PurrBot";
+import KaikiImageCommand from "../../lib/Kaiki/Extensions/KaikiImageCommand";
 
 @ApplyOptions<KaikiCommandOptions>({
     name: "blush",
@@ -10,8 +10,8 @@ import { EndpointSignatures } from "../../lib/APIs/PurrBot";
     usage: [""],
     typing: true,
 })
-export default class Blush extends KaikiCommand {
-    public async messageRun(message: Message): Promise<Message> {
+export default class Blush extends KaikiImageCommand {
+    public async commandRun<Source extends Message | ChatInputCommandInteraction>(message: Source) {
         return this.client.imageAPIs.PurrBot.sendImageAPIRequest(
             message,
             EndpointSignatures.blush

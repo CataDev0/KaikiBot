@@ -1,4 +1,4 @@
-import { ChatInputCommandInteraction, EmbedBuilder, GuildMember, Message } from "discord.js";
+import { ChatInputCommandInteraction, EmbedBuilder, GuildMember, Message, User } from "discord.js";
 import InteractionsImageData from "../Interfaces/Common/InteractionsImageData";
 import KaikiUtil from "../KaikiUtil";
 import { UserError } from "@sapphire/framework";
@@ -9,7 +9,7 @@ export default class APIProcessor {
         site: string,
         data: InteractionsImageData,
         jsonProperty: string | string[],
-        mention?: GuildMember | null
+        mention?: GuildMember | User | null
     ): Promise<EmbedBuilder> {
         const { color } = data;
 
@@ -30,7 +30,7 @@ export default class APIProcessor {
 
         if (mention && data.action) {
             embed.setDescription(
-                `${author.username} ${data.action} ${mention.user.username} ${data.append ?? ""}`
+                `${author.username} ${data.action} ${mention instanceof GuildMember ? mention.user.username : mention.username} ${data.append ?? ""}`
             );
         } else if (data.action && data.appendable) {
             embed.setDescription(

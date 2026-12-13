@@ -1,8 +1,8 @@
 import { ApplyOptions } from "@sapphire/decorators";
-import { Message } from "discord.js";
+import { ChatInputCommandInteraction, Message } from "discord.js";
 import KaikiCommandOptions from "../../lib/Interfaces/Kaiki/KaikiCommandOptions";
-import KaikiCommand from "../../lib/Kaiki/KaikiCommand";
 import { EndPointSignatures } from "../../lib/APIs/KawaiiAPI";
+import KaikiImageCommand from "../../lib/Kaiki/Extensions/KaikiImageCommand";
 
 @ApplyOptions<KaikiCommandOptions>({
     name: "pout",
@@ -10,8 +10,8 @@ import { EndPointSignatures } from "../../lib/APIs/KawaiiAPI";
     usage: [""],
     typing: true,
 })
-export default class Pout extends KaikiCommand {
-    public async messageRun(message: Message): Promise<Message | void> {
+export default class Pout extends KaikiImageCommand {
+    public async commandRun<Source extends Message | ChatInputCommandInteraction>(message: Source) {
         return this.client.imageAPIs.KawaiiAPI.sendImageAPIRequest(
             message,
             EndPointSignatures.pout

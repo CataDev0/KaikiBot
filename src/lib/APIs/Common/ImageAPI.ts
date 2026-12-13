@@ -1,4 +1,4 @@
-import { GuildMember, InteractionResponse, Message } from "discord.js";
+import { GuildMember, InteractionResponse, Message, User } from "discord.js";
 import APIProcessor from "../APIProcessor";
 import type {
     ImageAPIEndPointTypes,
@@ -26,7 +26,7 @@ export default class ImageAPI<FullEndpointType extends string> {
     >(
         source: Source,
         endPoint: EndPoint,
-        mention?: GuildMember | null,
+        mention?: GuildMember | User | null,
         nsfw = false
     ): Promise<ImageAPIResponse<Source>> {
         const embed = await APIProcessor.processImageAPIRequest(
