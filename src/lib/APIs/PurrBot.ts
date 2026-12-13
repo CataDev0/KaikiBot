@@ -27,7 +27,7 @@ export default class PurrBot extends ImageAPI<EndpointSignatures> {
                 append: "🍖",
             },
         },
-        url: (endPoint) => `https://purrbot.site/api/img/sfw/${endPoint}/gif`,
+        url: (endPoint) => `https://api.purrbot.site/v2/img/sfw/${endPoint}/gif`,
         objectIndex: "link",
     };
 }
