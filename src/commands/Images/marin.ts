@@ -1,8 +1,8 @@
 import { ApplyOptions } from "@sapphire/decorators";
-import { Message } from "discord.js";
+import { ChatInputCommandInteraction, Message } from "discord.js";
 import KaikiCommandOptions from "../../lib/Interfaces/Kaiki/KaikiCommandOptions";
-import KaikiCommand from "../../lib/Kaiki/KaikiCommand";
 import { EndPointSignatures } from "../../lib/APIs/WaifuCataMoe";
+import KaikiImageCommand from "../../lib/Kaiki/Extensions/KaikiImageCommand";
 
 @ApplyOptions<KaikiCommandOptions>({
     name: "marin",
@@ -11,10 +11,12 @@ import { EndPointSignatures } from "../../lib/APIs/WaifuCataMoe";
     typing: true,
     enabled: true,
 })
-export default class Marin extends KaikiCommand {
-    public async messageRun(message: Message): Promise<Message> {
+export default class Marin extends KaikiImageCommand {
+    public override commandRun<
+            Source extends Message | ChatInputCommandInteraction
+        >(source: Source) {
         return this.client.imageAPIs.WaifuCataMoe.sendImageAPIRequest(
-            message,
+            source,
             EndPointSignatures.MarinKitagawa
         );
     }

@@ -1,8 +1,8 @@
 import { ApplyOptions } from "@sapphire/decorators";
-import { Message } from "discord.js";
+import { ChatInputCommandInteraction, Message } from "discord.js";
 import KaikiCommandOptions from "../../lib/Interfaces/Kaiki/KaikiCommandOptions";
-import KaikiCommand from "../../lib/Kaiki/KaikiCommand";
 import { APIs } from "../../lib/APIs/NekosBest";
+import KaikiImageCommand from "../../lib/Kaiki/Extensions/KaikiImageCommand";
 
 @ApplyOptions<KaikiCommandOptions>({
     name: "shinobu",
@@ -10,10 +10,12 @@ import { APIs } from "../../lib/APIs/NekosBest";
     usage: [""],
     typing: true,
 })
-export default class Shinobu extends KaikiCommand {
-    public async messageRun(message: Message): Promise<Message> {
+export default class Shinobu extends KaikiImageCommand {
+    public override commandRun<
+            Source extends Message | ChatInputCommandInteraction
+        >(source: Source) {
         return this.client.imageAPIs.NekosBest.sendImageAPIRequest(
-            message,
+            source,
             APIs.shinobu
         );
     }

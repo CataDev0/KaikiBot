@@ -7,7 +7,7 @@ import KaikiCommand from "../../lib/Kaiki/KaikiCommand";
 @ApplyOptions<KaikiCommandOptions>({
     name: "avatar",
     aliases: ["av"],
-    description: "Shows a mentioned person's avatar.",
+    description: "Shows a mentioned person's avatar. This is useful if you want to download their avatar. If no one is mentioned, it will show your avatar.",
     usage: "@dreb",
 })
 export default class AvatarCommand extends KaikiCommand {
