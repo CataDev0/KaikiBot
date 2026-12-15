@@ -1,5 +1,5 @@
 import { ApplyOptions } from "@sapphire/decorators";
-import { PreconditionEntryResolvable } from "@sapphire/framework";
+import { Command, PreconditionEntryResolvable } from "@sapphire/framework";
 import {
     AttachmentBuilder,
     EmbedBuilder,
@@ -49,12 +49,21 @@ export default class GenCmdListCommand extends KaikiCommand {
             method: "POST",
             body: JSON.stringify({
                 token: process.env.SELF_API_TOKEN,
-                list: list,
-            }),
+            }) + `list: ${list}`,
             headers: {
                 "content-type": "application/json",
             },
         });
+
+        const files = [
+            new AttachmentBuilder((() => {
+                try {
+                    return Buffer.from(list, "utf-8");
+                } catch {
+                    return Buffer.from("", "utf-8");
+                }
+            })(), { name: "cmdlist.json" }),
+        ];
 
         if (res.status === 201) {
             await pendingMsg.edit({
@@ -63,34 +72,42 @@ export default class GenCmdListCommand extends KaikiCommand {
                         .setDescription("Successfully uploaded commands")
                         .withOkColor(message),
                 ],
-                files: [
-                    new AttachmentBuilder(Buffer.from(list, "utf-8"), {
-                        name: "cmdlist.json",
-                    }),
+                files
+            });
+        }
+
+        else {
+            await pendingMsg.edit({
+                embeds: [
+                    new EmbedBuilder()
+                        .setDescription(
+                            `Failed to upload commands. Status code: ${res.status}`
+                        )
+                        .withErrorColor(message),
                 ],
+                files
             });
         }
     }
 
     private generateCommmandlist() {
-        const commands = Array.from(this.store.values());
+        const commands = (this.store).values();
 
         const { categories } = this.store;
 
         return JSON.stringify(
             categories.map((category) => {
                 // Akairo: Category ID, Command[]
+                const generated = [...commands]
+                    .filter((command) => command.category === category)
+                    .map((command) => new GeneratedCommand(command));
+
                 return [
                     category,
-                    commands
-                        .filter((command) => command.category === category)
-                        .map(
-                            (command: KaikiCommand) =>
-                                new GeneratedCommand(command)
-                        ),
+                    generated
                 ];
             }),
-            (key, value) =>
+            (_, value) =>
                 typeof value === "bigint" ? value.toString() : value,
             4
         );
@@ -106,7 +123,7 @@ class GeneratedCommand {
     userPermissions?: PermissionsString[];
     description?: string;
 
-    constructor(command: KaikiCommand) {
+    constructor(command: KaikiCommand | Command) {
         this.id = command.name;
         this.aliases = Array.from(command.aliases);
         this.channel = command.options.preconditions?.includes("GuildOnly")
@@ -115,7 +132,7 @@ class GeneratedCommand {
             ]
             : undefined;
         this.ownerOnly = !!command.options.preconditions?.includes("OwnerOnly");
-        this.usage = command.usage;
+        this.usage = command instanceof KaikiCommand ? command.usage : undefined;
         this.userPermissions = new PermissionsBitField(
             command.options.requiredUserPermissions
         ).toArray();
