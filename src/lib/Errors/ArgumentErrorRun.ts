@@ -3,10 +3,11 @@ import {
     EmbedBuilder,
     EmbedData,
     Message,
-    MessageCreateOptions,
     PermissionsBitField,
 } from "discord.js";
 import {
+    ChatInputCommandDeniedPayload,
+    ChatInputCommandErrorPayload,
     Identifiers,
     MessageCommandDeniedPayload,
     UserError,
@@ -19,12 +20,18 @@ type ErrorContext = {
     commandContext: Record<string, unknown>;
 };
 
+type Payload = MessageCommandDeniedPayload | ChatInputCommandDeniedPayload | ChatInputCommandErrorPayload;
+
 const IdentifierEntries = Object.freeze({
     "argsMissing": argsMissingErrorRun,
     "APIProcessorError": apiProcessorErrorRun,
 });
 
-function argsMissingErrorRun(error: UserError & { identifier: Identifiers.ArgsMissing, context: ErrorContext }, payload: MessageCommandDeniedPayload) {
+function isMessagePayload(payload: Payload): payload is MessageCommandDeniedPayload {
+    return Object.hasOwn(payload, "message");
+}
+
+function argsMissingErrorRun(error: UserError & { identifier: Identifiers.ArgsMissing, context: ErrorContext }, payload: Payload) {
     const errorContext = error.context;
     const prefix = errorContext.commandContext.prefix;
     const emb: EmbedData = {};
@@ -32,7 +39,8 @@ function argsMissingErrorRun(error: UserError & { identifier: Identifiers.ArgsMi
     error.message = "This command requires more arguments";
 
     if (Array.isArray(errorContext.command.usage)) {
-        emb.fields = errorContext.command.usage.map((usage, i) =>
+        // Slice for embed field limits safety
+        emb.fields = errorContext.command.usage.slice(0, 15).map((usage, i) =>
             Object({
                 name: `Usage #${i + 1}`,
                 value: `\`${prefix}${errorContext.command.name} ${usage}\``,
@@ -49,16 +57,17 @@ function argsMissingErrorRun(error: UserError & { identifier: Identifiers.ArgsMi
     return emb;
 }
 
-function apiProcessorErrorRun(error: UserError & { identifier: "APIProcessorError", context: ErrorContext }, payload: MessageCommandDeniedPayload) {
-    payload.message.client.logger.error(
-        `        ${error.name} | Cmd: ${payload.command.name} | User: ${payload.message.author.username} [${payload.message.author.id}] | GID/CID: ${payload.message.guildId || payload.message.channelId} | ${error.message} ${error.identifier} ${error.stack}`
+function apiProcessorErrorRun(error: UserError & { identifier: "APIProcessorError", context: ErrorContext }, payload: Payload) {
+    const user = isMessagePayload(payload) ? payload.message.author : payload.interaction.user;
+    payload.command.store.container.client.logger.error(
+        `        ${error.name} | Cmd: ${payload.command.name} | User: ${user.username} [${user.id}] | GID/CID: ${isMessagePayload(payload) ? payload.message.guildId || payload.message.channelId : payload.interaction.channelId} | ${error.message} ${error.identifier} ${error.stack}`
     );
     return { "description": "Failed to fetch the image from the API. Please try again later." } as EmbedData;
 }
 
 export default async (
     error: Error,
-    payload: MessageCommandDeniedPayload
+    payload: MessageCommandDeniedPayload | ChatInputCommandDeniedPayload | ChatInputCommandErrorPayload
 ) => {
     let emb: EmbedData = {
         title: "Error",
@@ -73,20 +82,27 @@ export default async (
             const result = functionToRun(error as any, payload);
             Object.assign(emb, result);
         }
+        else {
+            emb.description = error.message || "An unknown user error occurred.";
+        }
     }
+
+    const ismp = isMessagePayload(payload);
 
     // Handle DiscordAPIError 50013
     // Indicates Client is Missing Permissions
     // https://discord.com/developers/docs/topics/opcodes-and-status-codes#json
     // Usually occurs when bot does not have embed links permission or send messages permission in the channel
     if (error instanceof DiscordAPIError && error.code === 50013) {
-        if (payload.message.channel.isTextBased() && payload.message.inGuild()) {
-            const hasSendMessagesPermission = payload.message.channel
-                .permissionsFor(payload.message.client.user!)
+        const channel = ismp ? payload.message.channel : payload.interaction.channel;
+
+        if (channel && channel.isTextBased() && channel.isDMBased() === false) {
+            const hasSendMessagesPermission = channel
+                .permissionsFor(ismp ? payload.message.client.user! : payload.interaction.client.user!)
                 ?.has(PermissionsBitField.Flags.SendMessages);
 
-            const hasEmbedLinksPermission = payload.message.channel
-                .permissionsFor(payload.message.client.user!)
+            const hasEmbedLinksPermission = channel
+                .permissionsFor(ismp ? payload.message.client.user! : payload.interaction.client.user!)
                 ?.has(PermissionsBitField.Flags.EmbedLinks);
 
             // Cannot send messages in the channel, so we cannot reply to the user
@@ -94,11 +110,11 @@ export default async (
                 return;
             }
             else if (hasEmbedLinksPermission === false) {
-                return payload.message.reply("I need `Embed Links` permission in the channel in order to display embeds.");
+                return (ismp ? payload.message.reply : payload.interaction.reply)("I need `Embed Links` permission in the channel in order to display embeds.");
             }
             else {
                 // This should not happen, but just in case, we will log the error and return
-                payload.message.client.logger.error(
+                (ismp ? payload.message.client : payload.interaction.client).logger.error(
                     "DiscordAPIError 50013 occurred, but bot has both SendMessages and EmbedLinks permissions in the channel. This should not happen."
                 );
                 return;
@@ -108,17 +124,17 @@ export default async (
         return;
     }
 
-    const messageOptions: MessageCreateOptions = {
+    const messageOptions: { embeds: EmbedBuilder[] } = {
         embeds: [
             new EmbedBuilder(emb)
                 .setDescription(emb.description || error.message || null)
-                .withErrorColor(payload.message),
+                .withErrorColor(ismp ? payload.message : payload.interaction),
         ],
     };
 
-    if (payload.message.interactionMetadata) {
+    if (ismp) {
         Object.assign(messageOptions, { ephemeral: true });
     }
 
-    await payload.message.reply(messageOptions);
+    await (ismp ? payload.message : payload.interaction).reply(messageOptions);
 };
