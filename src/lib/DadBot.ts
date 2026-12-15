@@ -40,7 +40,9 @@ export class DadBot {
                 if (match.replace(/[\u3164\u2800\u200B-\u200D\uFEFF]/g, "").trim().length === 0)
                     continue;
 
-                const splits = match.split(new RegExp(`${item}`, "mig"));
+                const splits = match.split(
+                    new RegExp(`(?<!\\S)${item}`, "mig")
+                );
                 if (splits.length > 1)
                     match = splits.reduce((a, b) =>
                         a.length <= b.length && a.length > 0 ? a : b
@@ -150,13 +152,7 @@ export class DadBot {
     private static buildResponse(nick: string): string {
         // (Prefix + Nickname + Suffix)
         // "Hi, [nickname]. I am Kaiki"
-        return `${this.getChance(this.prefixChanceField)}, ${nick}${this.getChance(this.suffixChanceField)}.`;
-    }
-
-    private static suffixChanceField = {
-        0: "", // Nothing
-        91: ". I am Kaiki", // 9% chance to respond
-        99: ".  I am glad you are here" // 1% chance to respond
+        return `${this.getChance(this.prefixChanceField)}, ${nick}${this.getChance(this.suffixChanceField)}`;
     }
 
     private static getChance(field: Record<number, string>): string {
@@ -175,5 +171,10 @@ export class DadBot {
         0: "Hi", // Common response
         91: "Hey", // 9% chance to respond
         99: "Hello there" // 1% chance to respond
+    }
+    private static suffixChanceField = {
+        0: "", // Nothing
+        91: ". I am Kaiki", // 9% chance to respond
+        99: ".  I am glad you are here" // 1% chance to respond
     }
 }
