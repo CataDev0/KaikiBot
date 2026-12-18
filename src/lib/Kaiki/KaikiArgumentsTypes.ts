@@ -68,7 +68,12 @@ export default class KaikiArgumentsTypes {
     public static imageArgument = Args.make<string>(
         async (parameter: string, context: Argument.Context<string>) => {
             const { args } = context;
-            const user = await args.pick("user").catch(() => undefined);
+
+            // Allows resolving a user using their username, in a server.
+            const user = await args.pick<"user">("user")
+                .catch(() => args.pick<"member">("member").then((member) => member.user)
+                    .catch(() => undefined));
+
             if (user) return Args.ok(user.displayAvatarURL({ size: 1024, extension: "png" }));
 
             // Check for emoji
