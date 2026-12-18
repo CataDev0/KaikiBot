@@ -1,4 +1,3 @@
-import { execSync } from "child_process";
 import fs from "fs";
 import process from "process";
 import { PrismaClient } from "@prisma/client";
@@ -17,7 +16,7 @@ import Database from "../../struct/db/Database";
 import DatabaseProvider from "../../struct/db/DatabaseProvider";
 import AnniversaryRolesService from "../../services/AnniversaryRolesService";
 import type { ClientImageAPIs } from "../APIs/Common/Types";
-import KawaiiAPI, { EndPointSignatures } from "../APIs/KawaiiAPI";
+import KawaiiAPI from "../APIs/KawaiiAPI";
 import NekosLife from "../APIs/nekos.life";
 import PurrBot from "../APIs/PurrBot";
 import WaifuCataMoe from "../APIs/WaifuCataMoe";
@@ -28,11 +27,11 @@ import KaikiUtil from "../KaikiUtil";
 import { MoneyService } from "../../services/MoneyService";
 import IKaikiClient from "./IKaikiClient";
 import { container } from "@sapphire/pieces";
-import NeofetchCommand from "../../commands/Fun/neofetch";
 import DiscordBotListService from "../../services/DiscordBotListService";
 import { Webserver } from "../../services/Webserver";
 import { MusicService } from "../../services/MusicService";
 import KaikiClientConfig from "./KaikiClientConfig";
+import KaikiCommandStore from "./KaikiCommandStore";
 
 export default class KaikiSapphireClient<Ready extends true>
     extends SapphireClient<Ready>
@@ -53,7 +52,6 @@ export default class KaikiSapphireClient<Ready extends true>
     public musicService?: MusicService;
     // Gets assigned in constructer only when client is ready
     private webListener!: Webserver;
-    private musicDepsAvailable?: boolean;
 
     public imageAPIs: ClientImageAPIs = {
         KawaiiAPI: new KawaiiAPI(),
@@ -82,6 +80,8 @@ export default class KaikiSapphireClient<Ready extends true>
         if (!process.env.DATABASE_URL) {
             throw new Error("Missing DATABASE_URL! Set a valid DATABASE_URL environment variable in .env");
         }
+
+        container.stores.register(new KaikiCommandStore());
 
         // Not using logger here. Because it resets multiline color
         console.log(colorette.green(Constants.KaikiBotASCII));
@@ -125,13 +125,6 @@ export default class KaikiSapphireClient<Ready extends true>
         // Load Currency from BotConfig
         initPromise.then(() => this.money.init());
 
-        // Initialize MusicService only if dependencies are available
-        if (this.checkMusicDependencies()) {
-            this.musicService = new MusicService();
-        } else {
-            this.logger.warn("MusicService | Skipped initialization due to missing dependencies.\nCheck that you have yt-dlp and @discordjs/voice installed, and that environment variable DISABLE_MUSIC is false.");
-        }
-
         // Run only once "ready"
         super.once(Events.ClientReady, () => {
             this.application.fetch().then((app) => {
@@ -156,10 +149,6 @@ export default class KaikiSapphireClient<Ready extends true>
             this.webListener = new Webserver();
             this.dblService?.startPosting();
             this.anniversaryService.birthdayService();
-        });
-
-        this.once("applicationCommandRegistriesRegistered", async () => {
-            this.filterOptionalCommands()
         });
     }
 
@@ -288,65 +277,5 @@ export default class KaikiSapphireClient<Ready extends true>
         this.logger.info(
             `ResetDailyClaims | Daily claims have been reset! Updated ${colorette.green(updated.count)} entries!`
         );
-    }
-
-    private async filterOptionalCommands() {
-        const commandStore = this.stores.get("commands");
-
-        if (!process.env.KAWAIIKEY || process.env.KAWAIIKEY === "[YOUR_OPTIONAL_KAWAII_KEY]") {
-            for (const entry in EndPointSignatures) {
-                await commandStore.unload(entry);
-            }
-            this.logger.warn(
-                "No Kawaii key provided. Kawaii API commands will be disabled."
-            );
-        }
-
-        // Check if 'neofetch/fastfetch' is available
-        try {
-            execSync("command -v fastfetch >/dev/null 2>&1");
-        } catch {
-            try {
-                execSync("command -v neofetch >/dev/null 2>&1");
-            } catch {
-                await commandStore.unload("neofetch");
-                this.logger.warn("Neofetch or fastfetch wasn't detected! Neofetch command will be disabled.");
-            }
-            NeofetchCommand.usingFastFetch = false;
-        }
-
-        // Check if ImageMagick (convert) is available for the magicwarp command
-        try {
-            execSync("command -v convert >/dev/null 2>&1");
-        } catch {
-            await commandStore.unload("magicwarp");
-            this.logger.warn("ImageMagick (convert) wasn't detected! Magic warp command will be disabled.");
-        }
-
-        // Check if music dependencies are available
-        if (!this.checkMusicDependencies()) {
-            const musicCommands = ["play", "skip", "queue", "stop"];
-            for (const cmd of musicCommands) {
-                await commandStore.unload(cmd);
-            }
-        }
-    }
-
-    private checkMusicDependencies(): boolean {
-        if (this.musicDepsAvailable !== undefined) return this.musicDepsAvailable;
-
-        try {
-            execSync("command -v yt-dlp >/dev/null 2>&1");
-        } catch {
-            return (this.musicDepsAvailable = false);
-        }
-
-        try {
-            require.resolve("@discordjs/voice");
-        } catch {
-            return (this.musicDepsAvailable = false);
-        }
-
-        return (this.musicDepsAvailable = !process.env.DISABLE_MUSIC);
     }
 }

@@ -37,7 +37,6 @@ export default class MagicWarpCommand extends KaikiCommand {
 
         const imageBuffer = await (await fetch(url)).arrayBuffer();
 
-
         if (imageBuffer.byteLength > Constants.MAGIC_NUMBERS.CMDS.FUN.MAGIC_WARP.MAX_FILE_SIZE) {
             throw new UserError({
                 identifier: "FileTooLarge",

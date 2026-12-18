@@ -310,8 +310,6 @@ export class Weather {
         return { embeds: [embed] };
     }
 
-
-
     private static CelsiusToFahrenheit(celsius: number): number {
         return (celsius * 9) / 5 + 32;
     }
@@ -373,7 +371,7 @@ export class Weather {
         }
 
         if (response.status !== 404) {
-            console.error(`${typeCapitalized} API error - Status: ${response.status}, Message: ${errorMessage}`);
+            container.logger.error(`${typeCapitalized} API error - Status: ${response.status}, Message: ${errorMessage}`);
         }
 
         return {
