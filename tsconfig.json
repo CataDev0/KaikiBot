@@ -2,7 +2,6 @@
     "compilerOptions": {
         "rootDir": "src",
         "outDir": "dist",
-        "esModuleInterop": true,
         "forceConsistentCasingInFileNames": true,
         "module": "NodeNext",
         "moduleResolution": "NodeNext",
@@ -11,7 +10,7 @@
         "sourceMap": true,
         "strictNullChecks": true,
         "target": "ESNext",
-        "types": ["node"],
+        "types": ["bun"],
         "declaration": false,
         "skipLibCheck": true,
         "emitDecoratorMetadata": true,

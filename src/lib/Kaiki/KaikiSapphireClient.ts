@@ -7,6 +7,7 @@ import {
     EmbedBuilder,
     Events,
     Guild,
+    Message,
     Team,
     User,
 } from "discord.js";
@@ -25,7 +26,6 @@ import HentaiService from "../../services/HentaiService";
 import type PackageJSON from "../Interfaces/Common/PackageJSON";
 import KaikiUtil from "../KaikiUtil";
 import { MoneyService } from "../../services/MoneyService";
-import IKaikiClient from "./IKaikiClient";
 import { container } from "@sapphire/pieces";
 import DiscordBotListService from "../../services/DiscordBotListService";
 import { Webserver } from "../../services/Webserver";
@@ -34,8 +34,7 @@ import KaikiClientConfig from "./KaikiClientConfig";
 import KaikiCommandStore from "./KaikiCommandStore";
 
 export default class KaikiSapphireClient<Ready extends true>
-    extends SapphireClient<Ready>
-    implements IKaikiClient {
+    extends SapphireClient<Ready> {
     public anniversaryService: AnniversaryRolesService;
     public botSettings: DatabaseProvider;
     public cache: KaikiCache;

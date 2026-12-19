@@ -90,6 +90,7 @@ export default class Constants {
             VerifiedBot: "Verified Bot ☑️",
             VerifiedDeveloper: "Early Verified Developer ✅",
             MFASMS: "MFASMS",
+            None: "None",
             PremiumPromoDismissed: "Premium promotion disabled",
             HasUnreadUrgentMessages: "Unread urgent messages",
             DisablePremium: "Disabled premium",

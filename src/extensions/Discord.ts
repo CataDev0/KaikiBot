@@ -1,40 +1,59 @@
 import {
     ChatInputCommandInteraction,
-    ColorResolvable,
     EmbedBuilder,
     Guild,
     GuildMember,
     Message,
     RGBTuple,
 } from "discord.js";
-import IKaikiClient from "../lib/Kaiki/IKaikiClient";
-import KaikiSapphireClient from "../lib/Kaiki/KaikiSapphireClient";
 import Constants from "../struct/Constants";
 import { ConvertToColorResolvable } from "../lib/Color";
+import { ClientImageAPIs } from "../lib/APIs/Common/Types";
+import { Webserver } from "../services/Webserver";
+import { PrismaClient } from "@prisma/client";
+import AnniversaryRolesService from "../services/AnniversaryRolesService";
+import DiscordBotListService from "../services/DiscordBotListService";
+import HentaiService from "../services/HentaiService";
+import KaikiCache from "../services/KaikiCache";
+import { MoneyService } from "../services/MoneyService";
+import { MusicService } from "../services/MusicService";
+import Database from "../struct/db/Database";
+import DatabaseProvider from "../struct/db/DatabaseProvider";
+import PackageJSON from "../lib/Interfaces/Common/PackageJSON";
 
 declare module "discord.js" {
-	interface Client extends IKaikiClient {
-		id: string | null;
-	}
+    export interface Client {
+        imageAPIs: ClientImageAPIs;
+        webListener: Webserver;
+        anniversaryService: AnniversaryRolesService;
+        botSettings: DatabaseProvider;
+        cache: KaikiCache;
+        dadBotChannels: DatabaseProvider;
+        guildsDb: DatabaseProvider;
+        money: MoneyService;
+        orm: PrismaClient;
+        db: Database;
+        owner: User;
+        package: PackageJSON;
+        hentaiService: HentaiService;
+        dblService?: DiscordBotListService;
+        musicService?: MusicService;
+        
+        startLoops(): Promise<void>;
+    }
 
 	export interface Guild {
 		isDadBotEnabledInGuildOnly(): boolean;
-
-		client: KaikiSapphireClient<true>;
 	}
 
 	export interface GuildMember {
 		hasExcludedRole(): boolean;
-
-		client: KaikiSapphireClient<true>;
 	}
 
-	export interface Message {
+	export interface Message<InGuild extends boolean = boolean> {
 		getMemberColorAsync(member?: GuildMember): Promise<ColorResolvable>;
 
 		isDadEnabledGuild(): boolean;
-
-		client: KaikiSapphireClient<true>;
 	}
 
 	export interface EmbedBuilder {
@@ -49,10 +68,6 @@ declare module "discord.js" {
 		withErrorColor(m: Guild): this;
 		withErrorColor(m: ChatInputCommandInteraction): this;
 		withErrorColor(m?: Message | Guild | ChatInputCommandInteraction): this;
-	}
-
-	export interface ButtonInteraction {
-		client: KaikiSapphireClient<true>;
 	}
 }
 

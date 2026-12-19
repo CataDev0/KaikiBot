@@ -1,7 +1,2 @@
-#!/usr/bin/env sh
-. "$(dirname -- "$0")/_/husky.sh"
-
-npm install --package-lock-only
+bun install --package-lock-only
 git add package-lock.json
-
-#npm test

@@ -8,12 +8,12 @@ import HentaiService from "../../services/HentaiService";
 import PackageJSON from "../Interfaces/Common/PackageJSON";
 import { MoneyService } from "../../services/MoneyService";
 import { MusicService } from "../../services/MusicService";
+import { SapphireClient } from "@sapphire/framework";
 
-export default interface IKaikiClient {
+export default interface IKaikiClient<Ready extends boolean> extends SapphireClient<Ready> {
 	anniversaryService: AnniversaryRolesService;
 	botSettings: DatabaseProvider;
 	cache: KaikiCache;
-
 	dadBotChannels: DatabaseProvider;
 	guildsDb: DatabaseProvider;
 	money: MoneyService;
