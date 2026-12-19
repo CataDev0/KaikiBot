@@ -104,10 +104,10 @@ export default class CommandsList extends KaikiCommand {
         if (!this.store.categories.includes(category)) {
             throw new ArgumentError("Provided category couldn't be found!");
         }
-        
+
         const cmds = this.store.filter(
             (c) => c.category === category
-        ) as  unknown as Collection<string, KaikiCommand>;
+        ) as unknown as Collection<string, KaikiCommand>;
 
         const emb = new EmbedBuilder()
             .setTitle(`Commands in ${category}`)
@@ -136,8 +136,8 @@ export default class CommandsList extends KaikiCommand {
             author: {
                 name: `${name} v${version}`,
                 url: repository.url,
-                iconURL: message instanceof Message 
-                    ? message.author.displayAvatarURL() 
+                iconURL: message instanceof Message
+                    ? message.author.displayAvatarURL()
                     : message.user.displayAvatarURL(),
             },
             thumbnail: {
@@ -206,26 +206,26 @@ export default class CommandsList extends KaikiCommand {
             const timestamp = Date.now().toString();
 
             const component =
-				new ActionRowBuilder<StringSelectMenuBuilder>().setComponents(
-				    new StringSelectMenuBuilder()
-				        .setCustomId(timestamp)
-				        .setOptions(
-				            filteredCategories.sort().map(
-				                (cat) =>
-				                    new StringSelectMenuOptionBuilder({
-				                        value: cat,
-				                        label: cat,
-				                        description: cat,
-				                    })
-				            )
-				        )
-				);
+                new ActionRowBuilder<StringSelectMenuBuilder>().setComponents(
+                    new StringSelectMenuBuilder()
+                        .setCustomId(timestamp)
+                        .setOptions(
+                            filteredCategories.sort().map(
+                                (cat) =>
+                                    new StringSelectMenuOptionBuilder({
+                                        value: cat,
+                                        label: cat,
+                                        description: cat,
+                                    })
+                            )
+                        )
+                );
 
             const embed = await this.categoriesEmbed(
                 message,
                 await this.client.fetchPrefix(message)
             );
-            
+
             // Add every category as embed fields
             for (const cat of filteredCategories) {
                 embed.addFields([
@@ -244,8 +244,8 @@ export default class CommandsList extends KaikiCommand {
 
             return this.handleComponentReply(
                 interactionMessage,
-                message instanceof Message 
-                    ? message.author.id 
+                message instanceof Message
+                    ? message.author.id
                     : message.user.id,
                 timestamp,
                 embed
@@ -256,7 +256,7 @@ export default class CommandsList extends KaikiCommand {
         if (typeof args === "string") {
             category = args;
         } else {
-            category = await args.pick("string").catch(() => null);
+            category = await args.pick("category").catch(() => null);
         }
 
         // Return commands in the provided category
