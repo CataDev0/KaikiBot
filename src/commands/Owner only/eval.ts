@@ -44,7 +44,7 @@ export default class EvalCommand extends KaikiCommand {
             });
         } catch (err) {
             return message.reply(
-                `\`ERROR\` ${await KaikiUtil.codeblock(KaikiUtil.trim(this.clean(err.toString()), Constants.MAGIC_NUMBERS.CMDS.OWNER_ONLY.EVAL.MAX_ERROR_STRING), "xl")}`
+                `\`ERROR\` ${await KaikiUtil.codeblock(KaikiUtil.trim(this.clean(String(err)), Constants.MAGIC_NUMBERS.CMDS.OWNER_ONLY.EVAL.MAX_ERROR_STRING), "xl")}`
             );
         }
     }

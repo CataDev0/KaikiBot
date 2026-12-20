@@ -3,8 +3,11 @@
         "rootDir": "src",
         "outDir": "dist",
         "forceConsistentCasingInFileNames": true,
-        "module": "NodeNext",
-        "moduleResolution": "NodeNext",
+        "module": "Preserve",
+        "moduleResolution": "bundler",
+        "paths": {
+            "discord.js": ["./node_modules/discord.js/typings/index.d.mts"]
+        },
         "noImplicitAny": true,
         "resolveJsonModule": true,
         "sourceMap": true,

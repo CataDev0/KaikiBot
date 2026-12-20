@@ -7,7 +7,6 @@ import {
     EmbedBuilder,
     Events,
     Guild,
-    Message,
     Team,
     User,
 } from "discord.js";
@@ -50,7 +49,7 @@ export default class KaikiSapphireClient<Ready extends true>
     public dblService?: DiscordBotListService;
     public musicService?: MusicService;
     // Gets assigned in constructer only when client is ready
-    private webListener!: Webserver;
+    public webListener!: Webserver;
 
     public imageAPIs: ClientImageAPIs = {
         KawaiiAPI: new KawaiiAPI(),

@@ -7,5 +7,5 @@ Welcome to the update guide!
 ### If you see this, the easiest thing to do is:
 
 1. git pull
-2. npm i && npm run build
-3. Restart bot
+2. bun ci && bun run build
+3. Restart bot ( `sudo systemctl restart kaikibot` )

@@ -9,6 +9,7 @@ import Constants from "../../struct/Constants";
 
 @ApplyOptions<KaikiCommandOptions>({
     name: "stats",
+    aliases: ["statistics", "botstats"],
     usage: "",
     description: "Statistics and information about the bot application",
     minorCategory: "Info",
@@ -77,8 +78,8 @@ export default class StatsCommand extends KaikiCommand {
                         inline: true,
                     },
                     {
-                        name: "Running on Node.js",
-                        value: `[Node.js](https://nodejs.org/en/ 'Node.js website') ${process.version} (${process.env.NODE_ENV})`,
+                        name: "Runtime",
+                        value: `[${process.isBun ? "Bun" : "Node.js"}](${process.isBun ? "https://bun.sh/" : "https://nodejs.org/en/"}) ${process.versions.bun || process.versions.node} (${process.env.NODE_ENV})`,
                         inline: true,
                     }
                 ])
@@ -93,8 +94,8 @@ export default class StatsCommand extends KaikiCommand {
         if (process.env.npm_config_user_agent) {
             pages[1].addFields([
                 {
-                    name: "Node Package Manager",
-                    value: `[npm](https://www.npmjs.com/ 'npm website') \`${process.env.npm_config_user_agent}\``,
+                    name: "Package Manager",
+                    value: this.formatPackageManagerInfo(process.env.npm_config_user_agent!),
                     inline: true,
                 },
             ])
@@ -102,4 +103,17 @@ export default class StatsCommand extends KaikiCommand {
 
         return sendPaginatedMessage(message, pages);
     }
+
+    private formatPackageManagerInfo(userAgent: string): string {
+        const [packageManager, version] = userAgent.split("/");
+
+        return `[**${packageManager}**](${this.packageManagers[packageManager as keyof typeof this.packageManagers]}) v${version}`;
+    }
+
+    private packageManagers = Object.freeze({
+        npm: "https://npmjs.com/",
+        yarn: "https://yarnpkg.com/",
+        pnpm: "https://pnpm.io/",
+        bun: "https://bun.sh/",
+    });
 }

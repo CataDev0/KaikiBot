@@ -8,12 +8,11 @@
 
     ## Placeholders
 
-    -   %guild% - Guild name
-    -   %guild.name%" - Guild name
-    -   %guild.id%" - Guild ID
-    -   %guild.icon%" - Guild-icon URL
-    -   %member%" - Member username
-    -   %member.name%" - Member username
-    -   %member.id%" - Member ID
-    -   %member.mention%" - Member mention
-    -   %member.avatar%" - Member avatar URl
+    | Guild Name | Guild ID | Guild-Icon URL | Member Username | Member ID | Member Mention | Member Avatar URL |
+    |---|---|---|---|---|---|---|
+    | %guild% | %guild.id%" | %guild.icon%" | %member% | %member.id% | %member.mention% | %member.avatar% |
+    | %guild.name% |  |  | %member.name% |  |  |
+
+    Example:
+
+    >Welcome to %guild.name%, %member.name%.

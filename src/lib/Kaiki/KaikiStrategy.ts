@@ -10,7 +10,7 @@ import { MusicService } from "../../services/MusicService";
 
 export default class KaikiStrategy extends LoaderStrategy<KaikiCommand> {
     private doNotLoad: string[];
-    private musicDepsAvailable: boolean;
+    private musicDepsAvailable?: boolean;
     
     constructor() {
         super();
@@ -83,6 +83,7 @@ export default class KaikiStrategy extends LoaderStrategy<KaikiCommand> {
 
     private checkMusicDependencies(): boolean {
         if (this.musicDepsAvailable !== undefined) return this.musicDepsAvailable;
+        const musicDisabled = (process.env.DISABLE_MUSIC?.toLowerCase() === "true");
 
         try {
             execSync("command -v yt-dlp >/dev/null 2>&1");
@@ -92,11 +93,11 @@ export default class KaikiStrategy extends LoaderStrategy<KaikiCommand> {
 
         try {
             require.resolve("@discordjs/voice");
+            this.musicDepsAvailable = true;
         } catch {
             return (this.musicDepsAvailable = false);
         }
-
-        const musicEnabled = this.musicDepsAvailable = !process.env.DISABLE_MUSIC
+        const musicEnabled = this.musicDepsAvailable && !musicDisabled;
 
         if (musicEnabled) {
             container.client.musicService = new MusicService();

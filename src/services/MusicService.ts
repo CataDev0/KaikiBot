@@ -28,7 +28,6 @@ interface Track {
 }
 
 export class MusicService extends Service {
-    private connection: VoiceConnection | null = null;
     // @ts-ignore
     private connection: import("@discordjs/voice").VoiceConnection | null = null;
     // @ts-ignore

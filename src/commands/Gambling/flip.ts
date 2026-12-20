@@ -3,7 +3,7 @@ import KaikiCommandOptions from "../../lib/Interfaces/Kaiki/KaikiCommandOptions"
 import { AttachmentBuilder, EmbedBuilder, Message } from "discord.js";
 import images from "../../data/images.json";
 import { Args, UserError } from "@sapphire/framework";
-import sharp from "sharp";
+import sharp, { OverlayOptions } from "sharp";
 import KaikiCommand from "../../lib/Kaiki/KaikiCommand";
 
 @ApplyOptions<KaikiCommandOptions>({
@@ -31,7 +31,7 @@ export default class FlipCommand extends KaikiCommand {
 
         const [heads, tails] = await FlipCommand.fetchImages();
 
-        const flips: sharp.OverlayOptions[] = [];
+        const flips: OverlayOptions[] = [];
         for (let i = flipTimes; i >= 0; i--) {
             // Either zero or one
             flips.push({

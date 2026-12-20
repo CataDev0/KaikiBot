@@ -20,6 +20,7 @@ import DatabaseProvider from "../../struct/db/DatabaseProvider";
 
 declare module "@sapphire/framework" {
 	interface Preconditions {
+		GuildOnly: never;
 		OwnerOnly: never;
 	}
 

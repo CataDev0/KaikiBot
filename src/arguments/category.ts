@@ -6,11 +6,9 @@ export class CategoryArgument extends Argument<string> {
         context: Argument.Context<string>
     ): Argument.AwaitableResult<string> {
         const result = container.stores.get("commands").categories.find((k) => {
-            k = k.toLowerCase();
-
             return parameter
                 .toLowerCase()
-                .startsWith(k.slice(0, Math.max(parameter.length - 1, 1)));
+                .startsWith(k.toLowerCase().slice(0, Math.max(parameter.length - 1, 1)));
         });
 
         if (!result) {

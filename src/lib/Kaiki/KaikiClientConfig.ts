@@ -1,4 +1,4 @@
-import { LogLevel } from "@sapphire/framework";
+import { LogLevel, SapphireClientOptions } from "@sapphire/framework";
 import {
     ClientOptions,
     GatewayIntentBits,
@@ -8,7 +8,7 @@ import {
 } from "discord.js";
 import Constants from "../../struct/Constants";
 
-const clientOptions: ClientOptions = {
+const clientOptions: ClientOptions & SapphireClientOptions = {
     allowedMentions: { parse: ["users"], repliedUser: true },
     makeCache: Options.cacheWithLimits({
         ...Options.DefaultMakeCacheSettings,
