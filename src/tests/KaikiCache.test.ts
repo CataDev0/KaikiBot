@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from "@jest/globals";
+import { describe, expect, it, jest } from "bun:test";
 import { Message } from "discord.js";
 import KaikiCache, { ERCacheType } from "../services/KaikiCache";
 

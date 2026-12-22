@@ -8,39 +8,10 @@ import {
 } from "discord.js";
 import Constants from "../struct/Constants";
 import { ConvertToColorResolvable } from "../lib/Color";
-import { ClientImageAPIs } from "../lib/APIs/Common/Types";
-import { Webserver } from "../services/Webserver";
-import { PrismaClient } from "@prisma/client";
-import AnniversaryRolesService from "../services/AnniversaryRolesService";
-import DiscordBotListService from "../services/DiscordBotListService";
-import HentaiService from "../services/HentaiService";
-import KaikiCache from "../services/KaikiCache";
-import { MoneyService } from "../services/MoneyService";
-import { MusicService } from "../services/MusicService";
-import Database from "../struct/db/Database";
-import DatabaseProvider from "../struct/db/DatabaseProvider";
-import PackageJSON from "../lib/Interfaces/Common/PackageJSON";
+import ClientExtensions from "../lib/Kaiki/ClientExtensions";
 
 declare module "discord.js" {
-    export interface Client {
-        imageAPIs: ClientImageAPIs;
-        webListener: Webserver;
-        anniversaryService: AnniversaryRolesService;
-        botSettings: DatabaseProvider;
-        cache: KaikiCache;
-        dadBotChannels: DatabaseProvider;
-        guildsDb: DatabaseProvider;
-        money: MoneyService;
-        orm: PrismaClient;
-        db: Database;
-        owner: User;
-        package: PackageJSON;
-        hentaiService: HentaiService;
-        dblService?: DiscordBotListService;
-        musicService?: MusicService;
-        
-        startLoops(): Promise<void>;
-    }
+    export interface Client extends Pick<ClientExtensions, keyof ClientExtensions> {}
 
 	export interface Guild {
 		isDadBotEnabledInGuildOnly(): boolean;

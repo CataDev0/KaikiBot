@@ -10,6 +10,6 @@ export default class Ready extends KaikiListener {
     public async run(): Promise<void> {
         this.container.client
             .startLoops()
-            .catch((e) => this.container.logger.error(e));
+            .catch((e: unknown) => this.container.logger.error(e));
     }
 }

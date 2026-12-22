@@ -1,4 +1,4 @@
-import { describe, expect, it, jest, beforeEach, afterEach } from "@jest/globals";
+import { describe, expect, it, jest, beforeEach, afterEach } from "bun:test";
 import HentaiService, { DAPI } from "../services/HentaiService";
 import KaikiUtil from "../lib/KaikiUtil";
 import { UserError } from "@sapphire/framework";
@@ -59,7 +59,7 @@ describe("HentaiService", () => {
         });
 
         it("danbooru returns a random post when results exist", async () => {
-            const mockResponse = [{ id: "post1" }, { id: "post2" }];
+            const mockResponse = [{ id: 1 }, { id: 2 }];
             jsonSpy.mockResolvedValueOnce(mockResponse);
 
             const result = await service.danbooru("https://danbooru.donmai.us/");

@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from "@jest/globals";
+import { describe, expect, it, jest } from "bun:test";
 import { Webserver } from "../services/Webserver";
 
 // We only want to test pure static methods from Webserver without requiring full Express setups

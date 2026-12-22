@@ -31,9 +31,11 @@ import { Webserver } from "../../services/Webserver";
 import { MusicService } from "../../services/MusicService";
 import KaikiClientConfig from "./KaikiClientConfig";
 import KaikiCommandStore from "./KaikiCommandStore";
+import ClientExtensions from "./ClientExtensions";
 
 export default class KaikiSapphireClient<Ready extends true>
-    extends SapphireClient<Ready> {
+    extends SapphireClient<Ready>
+    implements ClientExtensions {
     public anniversaryService: AnniversaryRolesService;
     public botSettings: DatabaseProvider;
     public cache: KaikiCache;
@@ -235,7 +237,7 @@ export default class KaikiSapphireClient<Ready extends true>
      * startLoops():
      * Will run and execute daily resets and timers at midnight
      */
-    public async startLoops() {
+    public startLoops = async () => {
         await Promise.all([
             this.dailyResetTimer(),
             this.resetTimer(),

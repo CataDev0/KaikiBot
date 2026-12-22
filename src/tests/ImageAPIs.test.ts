@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach } from "@jest/globals";
+import { describe, expect, it, beforeEach } from "bun:test";
 import NekosBest, { APIs as NekosBestAPIs } from "../lib/APIs/NekosBest";
 import NekosLife, { APIs as NekosLifeAPIs } from "../lib/APIs/nekos.life";
 import WaifuCataMoe, { EndPointSignatures as WaifuImAPIs } from "../lib/APIs/WaifuCataMoe";
