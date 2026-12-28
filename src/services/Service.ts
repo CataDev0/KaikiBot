@@ -1,5 +1,5 @@
 import { PrismaClient } from "@prisma/client";
-import KaikiSapphireClient from "../lib/Kaiki/KaikiSapphireClient";
+import type KaikiSapphireClient from "../lib/Kaiki/KaikiSapphireClient";
 import { container } from "@sapphire/framework";
 
 export class Service {

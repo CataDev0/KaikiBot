@@ -13,6 +13,10 @@
     | %guild% | %guild.id%" | %guild.icon%" | %member% | %member.id% | %member.mention% | %member.avatar% |
     | %guild.name% |  |  | %member.name% |  |  |
 
-    Example:
+    ### Example:
 
-    >Welcome to %guild.name%, %member.name%.
+    >Welcome to %guild.name%, %member.name%!
+
+    Becomes:
+
+    >Welcome to KaikiBot Server, CoolGuy123!

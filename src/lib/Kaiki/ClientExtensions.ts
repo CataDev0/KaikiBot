@@ -11,6 +11,7 @@ import Database from "../../struct/db/Database";
 import DatabaseProvider from "../../struct/db/DatabaseProvider";
 import { ClientImageAPIs } from "../APIs/Common/Types";
 import PackageJSON from "../Interfaces/Common/PackageJSON";
+import LinkFixService from "../../services/LinkFixService";
 
 export default abstract class ClientExtensions {
     public imageAPIs!: ClientImageAPIs;
@@ -28,6 +29,7 @@ export default abstract class ClientExtensions {
     public hentaiService!: HentaiService;
     public dblService?: DiscordBotListService;
     public musicService?: MusicService;
+    public linkFixService!: LinkFixService;
 
     public startLoops = async (): Promise<void> => {
         throw new Error("Method not implemented.");

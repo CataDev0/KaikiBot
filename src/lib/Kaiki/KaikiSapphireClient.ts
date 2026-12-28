@@ -32,6 +32,7 @@ import { MusicService } from "../../services/MusicService";
 import KaikiClientConfig from "./KaikiClientConfig";
 import KaikiCommandStore from "./KaikiCommandStore";
 import ClientExtensions from "./ClientExtensions";
+import LinkFixService from "../../services/LinkFixService";
 
 export default class KaikiSapphireClient<Ready extends true>
     extends SapphireClient<Ready>
@@ -49,6 +50,7 @@ export default class KaikiSapphireClient<Ready extends true>
     public package: PackageJSON;
     public hentaiService: HentaiService;
     public dblService?: DiscordBotListService;
+    public linkFixService: LinkFixService;
     public musicService?: MusicService;
     // Gets assigned in constructer only when client is ready
     public webListener!: Webserver;
@@ -122,8 +124,11 @@ export default class KaikiSapphireClient<Ready extends true>
         this.hentaiService = new HentaiService();
         this.cache = new KaikiCache(this.orm);
         this.money = new MoneyService(this, this.orm);
-        // Load Currency from BotConfig
-        initPromise.then(() => this.money.init());
+        this.linkFixService = new LinkFixService(this, this.orm);
+        // Load Currency from BotConfig and link fixes
+        initPromise
+            .then(() => Promise.all([this.money.init(), this.linkFixService.init()]))
+            .catch((err) => this.logger.error(err));
 
         // Run only once "ready"
         super.once(Events.ClientReady, () => {

@@ -1,7 +1,7 @@
 import { Argument } from "@sapphire/framework";
 
 export class KaikiHentaiArgument extends Argument<string> {
-    private static hentaiArray = ["waifu", "neko", "femboy", "blowjob"];
+    private static readonly hentaiArray = ["waifu", "neko", "femboy", "blowjob"];
 
     public run(parameter: string) {
         return KaikiHentaiArgument.hentaiArray.includes(parameter.toLowerCase())

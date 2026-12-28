@@ -4,10 +4,11 @@ import KaikiCommandOptions from "../../lib/Interfaces/Kaiki/KaikiCommandOptions"
 import KaikiCommand from "../../lib/Kaiki/KaikiCommand";
 import { Args, UserError } from "@sapphire/framework";
 import { LinkFixes } from "@prisma/client";
+import { MAX_LINK_FIXES_PER_GUILD } from "../../services/LinkFixService";
 
 @ApplyOptions<KaikiCommandOptions>({
     name: "linkfix",
-    description: "Configure automatic link fixing from one site to another. When a user posts a link containing the old domain, the bot will automatically edit the message to replace it with the new domain. Provide no paramteters to see the .",
+    description: "Configure automatic link fixing from one site to another. When a user posts a link containing the old domain, the bot will automatically edit the message to replace it with the new domain. Provide no paramteters to see the list.",
     requiredUserPermissions: ["ManageMessages"],
     usage: ["", "twitter.com vxtwitter.com"],
     preconditions: ["GuildOnly"],
@@ -24,19 +25,23 @@ export default class LinkFixCommand extends KaikiCommand {
             return this.showLinkFixes(message, db);
         }
 
-        if (db.length >= 10) {
+        if (db.length >= MAX_LINK_FIXES_PER_GUILD) {
             return message.reply({
                 embeds: [
                     new EmbedBuilder()
                         .setTitle("Link Fix Limit Reached")
-                        .setDescription("You can only have 10 link fixes per server. Please remove one before adding another.")
+                        .setDescription(`You can only have ${MAX_LINK_FIXES_PER_GUILD} link fixes per server. Please remove one before adding another.`)
                         .withErrorColor(message),
                 ],
             });
         }
 
-        const sourceUrl = (await args.pick("string")).toLowerCase();
-        const destinationUrl = (await args.pick("string").catch(() => null))?.toLowerCase() || null;
+        const sourceUrl = (await args.pick("url")).host.toLowerCase();
+        let destinationUrl;
+        if (!args.finished) {
+            // This will throw User Error if arg isnt a valid URL
+            destinationUrl = (await args.pick("url"))?.host.toLowerCase();
+        }
         const sourceUrlEntry = db.find((entry) => entry.SourceUrl === sourceUrl);
 
         if (!destinationUrl) {
@@ -53,6 +58,7 @@ export default class LinkFixCommand extends KaikiCommand {
                     SourceUrl: sourceUrl,
                 },
             });
+            await this.client.linkFixService.reload();
             return message.reply({
                 embeds: [
                     new EmbedBuilder()
@@ -91,6 +97,7 @@ export default class LinkFixCommand extends KaikiCommand {
                 DestinationUrl: destinationUrl,
             },
         });
+        await this.client.linkFixService.reload();
 
         return message.reply({
             embeds: [

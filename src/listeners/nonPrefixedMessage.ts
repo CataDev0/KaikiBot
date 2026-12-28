@@ -24,6 +24,7 @@ export default class NonPrefixedMessage extends Listener {
             DadBot.run(message),
             Emotes.countEmotes(message),
             message.client.cache.emoteReact(message),
+            message.client.linkFixService.checkRun(message)
         ]);
     }
 }
