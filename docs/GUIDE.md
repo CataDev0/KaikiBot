@@ -60,7 +60,7 @@ Fill it in, following [.env setup](ENV.md), and set `NODE_ENV=production` for a 
 
 `npm run build` generates the Prisma client and compiles TypeScript.
 
-For a lean production install you can use `npm run deploy` instead: it installs dev dependencies, builds, then prunes them again.
+For production, `npm run deploy` installs dependencies, builds, applies pending migrations and removes development dependencies.
 
     NODE_ENV=production npm run deploy
 
@@ -74,20 +74,15 @@ It applies every migration that has not been applied yet, in order, non-interact
 
     npx prisma migrate status
 
-`npm run build` already runs `prisma migrate deploy` for you, **but only when it can see `NODE_ENV=production`**, and it reads that from the shell environment, not from `.env` (the check in the build script is a bare `node -e`, and Node does not load `.env` by itself). So either export it:
-
-    NODE_ENV=production npm run build
-
-or build and migrate as two separate steps, which is what you want if you build somewhere without database access, such as CI:
-
-    npm run build
-    npx prisma migrate deploy
+`npm run build` does not need a database, even with `NODE_ENV=production`. Run the migration command above before starting the bot unless you already ran `npm run deploy`.
 
 Never run `prisma migrate dev` or `prisma db push` against a production database — they are development tools and can reset the database, dropping all data.
 
 ## 4. Run the bot
 
     npm start
+
+For development, set `NODE_ENV=development` in `.env` and run `npm run dev` instead of `npm start`. It generates the Prisma client, waits for a successful TypeScript build and restarts the bot after each successful rebuild.
 
 ### A production deployment should run as a service.
 
@@ -139,10 +134,13 @@ Then:
     docker compose up -d --build
     docker compose logs -f kaikibot
 
--   The container applies migrations itself: the Dockerfile's start command is `npx prisma migrate deploy && node dist/index.js --color`.
+For development, use the override to mount `src` and `prisma` and run `npm run dev` inside the container. Restart the bot container after schema or migration changes.
+
+    docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+
+-   Both modes wait for MariaDB to pass its health check and apply pending migrations before the bot starts.
 -   The `MYSQL_*` values are only read while the database volume is being initialized. Changing them later has no effect until the volume is recreated with `docker compose down -v` — which **deletes all data**, or until you change the password in MariaDB directly.
 -   MariaDB is published on host port 3307 (`3307:3306`), so anything connecting from outside the Compose network — for example a bot running natively against the Compose database — uses `localhost:3307`, not 3306. Only the bot container itself uses `db:3306`.
--   `depends_on` waits for the database container to start, not for MariaDB to be ready to accept connections. On a very first boot the bot can therefore hit a connection error, exit, and be restarted by `restart: unless-stopped` until the database is up.
 
 # Updating
 

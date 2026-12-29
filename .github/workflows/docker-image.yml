@@ -2,18 +2,39 @@ name: Build and publish
 
 on:
     push:
-        branches:
-            - "master" # Running this workflow only for master branch
+        branches: [master]
 
 jobs:
     build-and-publish-latest:
-        runs-on: ubuntu-22.04
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            packages: write
+        env:
+            COMPOSE_PROJECT_NAME: ci
         steps:
-            - uses: actions/checkout@v2.5.0 # Checking out the repo
-
-            - name: Build and publish "latest" Docker image
-              uses: VaultVulp/gp-docker-action@1.6.0
+            - uses: actions/checkout@v6
               with:
-                  github-token: ${{ secrets.GITHUB_TOKEN }} # Provide GITHUB_TOKEN to login into the GitHub Packages
-                  image-name: kaikibot # Provide only Docker image name, tag will be automatically set to latest
-                  dockerfile: Dockerfile # Provide custom Dockerfile name
+                  persist-credentials: false
+
+            - name: Build and test the production image with MariaDB
+              run: |
+                  sed 's/@localhost:/@db:/' .env.example > .env
+                  docker compose build kaikibot
+                  docker compose up --wait db
+                  docker compose run --rm -T kaikibot ./node_modules/.bin/prisma migrate deploy
+                  docker compose run --rm -T kaikibot node -e '
+                      require.resolve("./dist/index.js")
+                      require("sharp")
+                      const { PrismaClient } = require("@prisma/client")
+                      new PrismaClient().botSettings.count().then(console.log)
+                  '
+
+            - name: Publish the tested image to GHCR
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: |
+                  image="ghcr.io/${GITHUB_REPOSITORY,,}/kaikibot:latest"
+                  docker tag ci-kaikibot "$image"
+                  echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+                  docker push "$image"

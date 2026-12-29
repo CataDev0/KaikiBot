@@ -4,16 +4,25 @@ services:
         restart: unless-stopped
         env_file: ./.env
         command: --wait-timeout=28800
+        healthcheck:
+            test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+            interval: 5s
+            timeout: 5s
+            retries: 12
+            start_period: 30s
         ports:
             - "3307:3306"
         volumes:
             - db:/var/lib/mysql
 
     kaikibot:
+        init: true
         depends_on:
-            - db
+            db:
+                condition: service_healthy
         build:
             context: .
+            target: production
         restart: unless-stopped
         env_file: ./.env
         stdin_open: true
