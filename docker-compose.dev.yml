@@ -1,0 +1,12 @@
+services:
+    kaikibot:
+        build:
+            target: development
+        environment:
+            NODE_ENV: development
+            # Bind mounts may not forward file system events from the host.
+            TSC_WATCHFILE: DynamicPriorityPolling
+            TSC_WATCHDIRECTORY: RecursiveDirectoryUsingDynamicPriorityPolling
+        volumes:
+            - ./src:/kaikibot/src:ro
+            - ./prisma:/kaikibot/prisma:ro

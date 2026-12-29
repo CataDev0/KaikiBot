@@ -1,28 +1,32 @@
-FROM node:20 AS build
+FROM node:24-trixie AS development
 LABEL authors="Catadev"
 
 WORKDIR /kaikibot
 COPY package*.json ./
-RUN npm ci --include=dev --omit=optional
-COPY . .
-RUN npx prisma generate && npx tsc -p tsconfig.json
+COPY KaikiWA-Types ./KaikiWA-Types
+RUN HUSKY=0 npm ci --include=dev
 
-FROM node:20-slim AS production
+COPY tsconfig.json ./
+COPY prisma ./prisma
+COPY src ./src
+COPY external/fastfetch.jsonc ./external/
+CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && exec npm run dev"]
+
+FROM development AS build
+RUN npm run build && npm prune --omit=dev
+
+FROM node:24-trixie-slim AS production
 LABEL authors="Catadev"
 
 WORKDIR /kaikibot
+ENV NODE_ENV=production
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates openssl git fastfetch && \
+    rm -rf /var/lib/apt/lists/*
 
-RUN apt-get update && apt-get install -y curl git && \
-    curl -sLO https://github.com/fastfetch-cli/fastfetch/releases/latest/download/fastfetch-linux-amd64.deb && \
-    dpkg -i fastfetch-linux-amd64.deb && \
-    rm fastfetch-linux-amd64.deb && \
-    apt-get clean && rm -rf /var/lib/apt/lists/*
-
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev --omit=optional
-
+COPY package*.json ./
+COPY --from=build /kaikibot/node_modules ./node_modules
 COPY --from=build /kaikibot/dist ./dist
 COPY --from=build /kaikibot/prisma ./prisma
-COPY --from=build /kaikibot/node_modules/.prisma ./node_modules/.prisma
+COPY --from=build /kaikibot/external ./external
 
-CMD npx prisma migrate deploy && node dist/index.js --color
+CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && exec node dist/index.js --color"]
